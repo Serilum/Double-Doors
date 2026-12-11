@@ -1,7 +1,7 @@
 package com.serilum.doubledoors.events;
 
-import com.natamus.collective.functions.BlockFunctions;
-import com.natamus.collective.functions.BlockPosFunctions;
+import com.serilum.collective.functions.BlockFunctions;
+import com.serilum.collective.functions.BlockPosFunctions;
 import com.serilum.doubledoors.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

@@ -1,8 +1,8 @@
 package com.serilum.doubledoors;
 
-import com.natamus.collective.check.RegisterMod;
-import com.natamus.collective.check.ShouldLoadCheck;
-import com.natamus.collective.fabric.callbacks.CollectiveBlockEvents;
+import com.serilum.collective.check.RegisterMod;
+import com.serilum.collective.check.ShouldLoadCheck;
+import com.serilum.collective.fabric.callbacks.CollectiveBlockEvents;
 import com.serilum.doubledoors.events.DoorEvent;
 import com.serilum.doubledoors.util.Reference;
 import net.fabricmc.api.ModInitializer;

@@ -1,6 +1,6 @@
 package com.serilum.doubledoors.config;
 
-import com.natamus.collective.config.DuskConfig;
+import com.serilum.collective.config.DuskConfig;
 import com.serilum.doubledoors.util.Reference;
 
 import java.util.Arrays;

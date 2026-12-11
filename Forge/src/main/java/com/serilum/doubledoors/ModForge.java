@@ -1,7 +1,7 @@
 package com.serilum.doubledoors;
 
-import com.natamus.collective.check.RegisterMod;
-import com.natamus.collective.check.ShouldLoadCheck;
+import com.serilum.collective.check.RegisterMod;
+import com.serilum.collective.check.ShouldLoadCheck;
 import com.serilum.doubledoors.forge.config.IntegrateForgeConfig;
 import com.serilum.doubledoors.forge.events.ForgeDoorEvent;
 import com.serilum.doubledoors.util.Reference;
