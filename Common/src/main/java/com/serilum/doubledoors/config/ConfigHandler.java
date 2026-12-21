@@ -15,7 +15,8 @@ public class ConfigHandler extends DuskConfig {
 	@Entry public static boolean enableDoors = true;
 	@Entry public static boolean enableFenceGates = false;
 	@Entry public static boolean enableTrapdoors = false;
-	@Entry public static String doorBlockBlacklist = "";
+	@Entry public static boolean enableRedstoneOpening = true;
+	@Entry(registry = "block") public static String doorBlockBlacklist = "";
 	@Entry public static boolean enableModIncompatibilityCheck = true;
 
 	public static void initConfig() {
@@ -26,13 +27,16 @@ public class ConfigHandler extends DuskConfig {
 			"How many blocks the recursive function should search when 'enableRecursiveOpening' is enabled."
 		));
 		configMetaData.put("enableDoors", Arrays.asList(
-			"When enables, the mod works with double doors."
+			"When enabled, the mod works with double doors."
 		));
 		configMetaData.put("enableFenceGates", Arrays.asList(
-			"When enables, the mod works with double fence gates."
+			"When enabled, the mod works with double fence gates."
 		));
 		configMetaData.put("enableTrapdoors", Arrays.asList(
-			"When enables, the mod works with double trapdoors."
+			"When enabled, the mod works with double trapdoors."
+		));
+		configMetaData.put("enableRedstoneOpening", Arrays.asList(
+			"Whether buttons, levers and pressure plates also open the partner doors of the door they power."
 		));
 		configMetaData.put("doorBlockBlacklist", Arrays.asList(
 			"A comma separated list of block ids the mod ignores, so they keep opening one at a time. Works for doors, trapdoors and fence gates. For example 'create:andesite_door,supplementaries:gold_door'."

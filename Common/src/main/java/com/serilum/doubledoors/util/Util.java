@@ -38,6 +38,61 @@ public class Util {
 		return !isBlacklisted(level, block);
 	}
 
+	public static boolean isRedstoneSwitch(BlockState blockState) {
+		Block block = blockState.getBlock();
+		return block instanceof PressurePlateBlock || block instanceof WeightedPressurePlateBlock || block instanceof ButtonBlock || block instanceof LeverBlock;
+	}
+
+	public static boolean isSwitchOn(BlockState switchState) {
+		if (switchState.getBlock() instanceof WeightedPressurePlateBlock) {
+			return switchState.getValue(BlockStateProperties.POWER) > 0;
+		}
+
+		return switchState.getValue(BlockStateProperties.POWERED);
+	}
+
+	public static BlockPos findDoorPoweredBySwitch(Level level, BlockPos switchPos) {
+		for (BlockPos aroundPos : BlockPosFunctions.getBlocksAround(switchPos, false)) {
+			if (isPoweredDoor(level, aroundPos)) {
+				return aroundPos.immutable();
+			}
+		}
+
+		for (BlockPos aroundPos : BlockPos.betweenClosed(switchPos.getX() - 1, switchPos.getY() - 1, switchPos.getZ() - 1, switchPos.getX() + 1, switchPos.getY() + 1, switchPos.getZ() + 1)) {
+			if (isPoweredDoor(level, aroundPos)) {
+				return aroundPos.immutable();
+			}
+		}
+
+		return null;
+	}
+
+	public static boolean isPoweredDoor(Level level, BlockPos doorPos) {
+		BlockState doorState = level.getBlockState(doorPos);
+		if (!isDoorBlock(level, doorState)) {
+			return false;
+		}
+
+		return isPoweredByRedstone(level, doorPos, doorState);
+	}
+
+	public static boolean isPoweredByRedstone(Level level, BlockPos doorPos, BlockState doorState) {
+		if (level.hasNeighborSignal(doorPos)) {
+			return true;
+		}
+
+		if (!(doorState.getBlock() instanceof DoorBlock)) {
+			return false;
+		}
+
+		BlockPos otherHalfPos = doorPos.above();
+		if (doorState.getValue(DoorBlock.HALF).equals(DoubleBlockHalf.UPPER)) {
+			otherHalfPos = doorPos.below();
+		}
+
+		return level.hasNeighborSignal(otherHalfPos);
+	}
+
 	private static boolean isBlacklisted(Level level, Block block) {
 		if (ConfigHandler.doorBlockBlacklist.isBlank()) {
 			return false;
@@ -48,17 +103,6 @@ public class Util {
 			if (blacklistedId.strip().equals(blockId)) {
 				return true;
 			}
-		}
-		return false;
-	}
-
-	public static boolean isPressureBlock(BlockState blockState) {
-		Block block = blockState.getBlock();
-		if (block instanceof WeightedPressurePlateBlock) {
-			return blockState.getValue(BlockStateProperties.POWER) > 0;
-		}
-		if (block instanceof PressurePlateBlock || block instanceof ButtonBlock) {
-			return blockState.getValue(BlockStateProperties.POWERED);
 		}
 		return false;
 	}

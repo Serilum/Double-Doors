@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "doubledoors",
-  "version": "7.5",
+  "version": "7.6",
 
   "name": "Double Doors",
   "description": "Adds the ability for identical double doors, trapdoors and fence gates to be opened simultaneously via click or pressure plates and buttons.",
@@ -26,7 +26,7 @@
     "fabric": "*",
     "minecraft": ">=1.20",
     "java": ">=17",
-    "collective": ">=8.58"
+    "collective": ">=9.7"
   },
 
   "custom": {
@@ -44,10 +44,10 @@
 	  "If you would like to contribute too, check out https://serilum.com/donate",
 	  " ",
 	  "Membership sponsors:",
-	  " AnyankaT",
 	  " aternosorg",
 	  " Cherriesaurus",
 	  " Linda Jansen",
+	  " losivart",
 	  " MWS",
 	  " Tyler Behl"
   ]

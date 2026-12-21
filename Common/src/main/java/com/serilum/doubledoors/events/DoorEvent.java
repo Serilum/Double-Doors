@@ -1,127 +1,74 @@
 package com.serilum.doubledoors.events;
 
 import com.natamus.collective.functions.BlockFunctions;
-import com.natamus.collective.functions.BlockPosFunctions;
+import com.serilum.doubledoors.config.ConfigHandler;
 import com.serilum.doubledoors.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
-import java.util.List;
 
 public class DoorEvent {
-	private static final List<BlockPos> prevpoweredpos = new ArrayList<BlockPos>();
-	private static final HashMap<BlockPos, Integer> prevbuttonpos = new HashMap<BlockPos, Integer>();
+	private static final HashMap<BlockPos, BlockPos> openedDoorPosBySwitchPos = new HashMap<>();
 	
 	public static void onNeighbourNotice(Level level, BlockPos blockPos, BlockState blockState, EnumSet<Direction> notifiedSides, boolean forceRedstoneUpdate) {
 		if (level.isClientSide) {
 			return;
 		}
-		
-		BooleanProperty isPoweredProperty = BlockStateProperties.POWERED;
-		IntegerProperty weightPowerProperty = BlockStateProperties.POWER;
 
-		Block block = blockState.getBlock();
+		if (!ConfigHandler.enableRedstoneOpening) {
+			return;
+		}
 
-		if (!(block instanceof PressurePlateBlock) && !(block instanceof WeightedPressurePlateBlock)) {
-			if (!(block instanceof ButtonBlock) && !(block instanceof LeverBlock)) {
+		if (!Util.isRedstoneSwitch(blockState)) {
+			return;
+		}
+
+		if (!Util.isSwitchOn(blockState)) {
+			BlockPos openedDoorPos = openedDoorPosBySwitchPos.remove(blockPos);
+			if (openedDoorPos == null) {
 				return;
 			}
-			else {
-				if (prevbuttonpos.containsKey(blockPos)) {
-					prevbuttonpos.remove(blockPos);
-				}
-				else {
-					prevbuttonpos.put(blockPos.immutable(), 1);
-					return;
-				}
 
-				if (!blockState.getValue(isPoweredProperty)) {
-					if (!prevpoweredpos.contains(blockPos)) {
-						return;
-					}
-					prevpoweredpos.remove(blockPos);
-				}
+			BlockState openedDoorState = level.getBlockState(openedDoorPos);
+			if (Util.isDoorBlock(level, openedDoorState)) {
+				Util.processDoor(null, level, openedDoorPos, openedDoorState, false);
 			}
-		}
-		else if (block instanceof WeightedPressurePlateBlock) {
-			if (blockState.getValue(weightPowerProperty) == 0) {
-				if (!prevpoweredpos.contains(blockPos)) {
-					return;
-				}
-			}
-		}
-		else {
-			if (!blockState.getValue(isPoweredProperty)) {
-				if (!prevpoweredpos.contains(blockPos)) {
-					return;
-				}
-			}
+			return;
 		}
 
-		boolean blockStateprop;
-		if (block instanceof WeightedPressurePlateBlock) {
-			blockStateprop = blockState.getValue(weightPowerProperty) > 0;
-		}
-		else {
-			blockStateprop = blockState.getValue(isPoweredProperty);
+		if (openedDoorPosBySwitchPos.containsKey(blockPos)) {
+			return;
 		}
 
-		int radius = 1;
-
-		BlockPos doorBlockPos = null;
-
-		for (BlockPos aroundPos : BlockPosFunctions.getBlocksAround(blockPos, false)) {
-			BlockState oBlockState = level.getBlockState(aroundPos);
-			if (Util.isDoorBlock(level, oBlockState)) {
-				doorBlockPos = aroundPos.immutable();
-				break;
-			}
+		BlockPos doorPos = Util.findDoorPoweredBySwitch(level, blockPos);
+		if (doorPos == null) {
+			return;
 		}
 
-		if (doorBlockPos == null) {
-			for (BlockPos aroundPos : BlockPos.betweenClosed(blockPos.getX() - radius, blockPos.getY() - 1, blockPos.getZ() - radius, blockPos.getX() + radius, blockPos.getY() + 1, blockPos.getZ() + radius)) {
-				BlockState oBlockState = level.getBlockState(aroundPos);
-				if (Util.isDoorBlock(level, oBlockState)) {
-					doorBlockPos = aroundPos;
-					break;
-				}
-			}
-		}
-
-
-		if (doorBlockPos != null) {
-			if (Util.processDoor(null, level, doorBlockPos, level.getBlockState(doorBlockPos), blockStateprop)) {
-				if (blockStateprop) {
-					prevpoweredpos.add(blockPos.immutable());
-				}
-			}
+		if (Util.processDoor(null, level, doorPos, level.getBlockState(doorPos), true)) {
+			openedDoorPosBySwitchPos.put(blockPos.immutable(), doorPos);
 		}
 	}
-	
+
 	public static void onDoorClick(Level level, @Nullable Player player, InteractionHand interactionHand, BlockPos blockPos, BlockHitResult blockHitResult) {
 		if (!interactionHand.equals(InteractionHand.MAIN_HAND)) {
 			return;
 		}
-		
+
 		if (player != null) {
 			if (player.isCrouching()) {
 				return;
 			}
 		}
-		
+
 		BlockState clickState = level.getBlockState(blockPos);
 
 		if (!Util.isDoorBlock(level, clickState)) {
