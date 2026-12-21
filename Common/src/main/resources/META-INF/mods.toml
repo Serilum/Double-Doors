@@ -6,7 +6,7 @@ logoFile="icon.png"
 
 [[mods]]
 modId="doubledoors"
-version="7.5"
+version="7.6"
 displayName="Double Doors"
 displayURL="https://serilum.com/mod/double-doors"
 authors="Serilum"
@@ -14,7 +14,7 @@ description='''Adds the ability for identical double doors, trapdoors and fence 
 '''
 credits='''Thank you very much to my Membership sponsors for supporting the development of this mod:  
 
-AnyankaT, aternosorg, Cherriesaurus, Linda Jansen, MWS, Tyler Behl   
+aternosorg, Cherriesaurus, Linda Jansen, losivart, MWS, Tyler Behl   
 
 If you would like to contribute too, check out https://serilum.com/donate Appreciate it! <3   
 '''
@@ -22,7 +22,7 @@ If you would like to contribute too, check out https://serilum.com/donate Apprec
 [[dependencies.doubledoors]]
     modId="collective"
     mandatory=true
-    versionRange="[8.67,)"
+    versionRange="[9.7,)"
     ordering="NONE"
     side="BOTH"
 
