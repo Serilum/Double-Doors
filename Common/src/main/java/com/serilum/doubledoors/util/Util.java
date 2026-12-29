@@ -51,29 +51,23 @@ public class Util {
 		return switchState.getValue(BlockStateProperties.POWERED);
 	}
 
-	public static BlockPos findDoorPoweredBySwitch(Level level, BlockPos switchPos) {
-		for (BlockPos aroundPos : BlockPosFunctions.getBlocksAround(switchPos, false)) {
-			if (isPoweredDoor(level, aroundPos)) {
-				return aroundPos.immutable();
-			}
+	public static boolean isDoorNextToActiveSwitch(Level level, BlockPos doorPos, BlockState doorState) {
+		if (isNextToActiveSwitch(level, doorPos)) {
+			return true;
 		}
 
-		for (BlockPos aroundPos : BlockPos.betweenClosed(switchPos.getX() - 1, switchPos.getY() - 1, switchPos.getZ() - 1, switchPos.getX() + 1, switchPos.getY() + 1, switchPos.getZ() + 1)) {
-			if (isPoweredDoor(level, aroundPos)) {
-				return aroundPos.immutable();
-			}
-		}
-
-		return null;
+		return doorState.getBlock() instanceof DoorBlock && isNextToActiveSwitch(level, getOtherHalfPos(doorPos, doorState));
 	}
 
-	public static boolean isPoweredDoor(Level level, BlockPos doorPos) {
-		BlockState doorState = level.getBlockState(doorPos);
-		if (!isDoorBlock(doorState)) {
-			return false;
+	private static boolean isNextToActiveSwitch(Level level, BlockPos pos) {
+		for (BlockPos aroundPos : BlockPos.betweenClosed(pos.getX() - 1, pos.getY() - 1, pos.getZ() - 1, pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1)) {
+			BlockState aroundState = level.getBlockState(aroundPos);
+			if (isRedstoneSwitch(aroundState) && isSwitchOn(aroundState)) {
+				return true;
+			}
 		}
 
-		return isPoweredByRedstone(level, doorPos, doorState);
+		return false;
 	}
 
 	public static boolean isPoweredByRedstone(Level level, BlockPos doorPos, BlockState doorState) {
@@ -81,16 +75,15 @@ public class Util {
 			return true;
 		}
 
-		if (!(doorState.getBlock() instanceof DoorBlock)) {
-			return false;
-		}
+		return doorState.getBlock() instanceof DoorBlock && level.hasNeighborSignal(getOtherHalfPos(doorPos, doorState));
+	}
 
-		BlockPos otherHalfPos = doorPos.above();
+	private static BlockPos getOtherHalfPos(BlockPos doorPos, BlockState doorState) {
 		if (doorState.getValue(DoorBlock.HALF).equals(DoubleBlockHalf.UPPER)) {
-			otherHalfPos = doorPos.below();
+			return doorPos.below();
 		}
 
-		return level.hasNeighborSignal(otherHalfPos);
+		return doorPos.above();
 	}
 
 	private static boolean isBlacklisted(Block block) {
@@ -146,6 +139,10 @@ public class Util {
 
 			BlockState oBlockState = level.getBlockState(toOpenBlockPos);
 			Block oBlock = oBlockState.getBlock();
+
+			if (player == null && !isOpen && isPoweredByRedstone(level, toOpenBlockPos, oBlockState)) {
+				continue;
+			}
 
 			switch (block) {
 				case DoorBlock doorBlock -> {
