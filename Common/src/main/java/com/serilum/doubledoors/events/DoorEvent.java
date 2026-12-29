@@ -4,21 +4,17 @@ import com.serilum.collective.functions.BlockFunctions;
 import com.serilum.doubledoors.config.ConfigHandler;
 import com.serilum.doubledoors.util.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 
 import org.jetbrains.annotations.Nullable;
-import java.util.EnumSet;
-import java.util.HashMap;
 
 public class DoorEvent {
-	private static final HashMap<BlockPos, BlockPos> openedDoorPosBySwitchPos = new HashMap<>();
-	
-	public static void onNeighbourNotice(Level level, BlockPos blockPos, BlockState blockState, EnumSet<Direction> notifiedSides, boolean forceRedstoneUpdate) {
+	public static void onNeighborChanged(Level level, BlockPos blockPos, BlockState previousBlockState) {
 		if (level.isClientSide()) {
 			return;
 		}
@@ -27,35 +23,25 @@ public class DoorEvent {
 			return;
 		}
 
-		if (!Util.isRedstoneSwitch(blockState)) {
+		if (!Util.isDoorBlock(previousBlockState) || !previousBlockState.hasProperty(BlockStateProperties.OPEN)) {
 			return;
 		}
 
-		if (!Util.isSwitchOn(blockState)) {
-			BlockPos openedDoorPos = openedDoorPosBySwitchPos.remove(blockPos);
-			if (openedDoorPos == null) {
-				return;
-			}
-
-			BlockState openedDoorState = level.getBlockState(openedDoorPos);
-			if (Util.isDoorBlock(openedDoorState)) {
-				Util.processDoor(null, level, openedDoorPos, openedDoorState, false);
-			}
+		BlockState blockState = level.getBlockState(blockPos);
+		if (!blockState.is(previousBlockState.getBlock())) {
 			return;
 		}
 
-		if (openedDoorPosBySwitchPos.containsKey(blockPos)) {
+		boolean isOpen = blockState.getValue(BlockStateProperties.OPEN);
+		if (isOpen == previousBlockState.getValue(BlockStateProperties.OPEN)) {
 			return;
 		}
 
-		BlockPos doorPos = Util.findDoorPoweredBySwitch(level, blockPos);
-		if (doorPos == null) {
+		if (isOpen && !ConfigHandler.enableIndirectRedstoneOpening && !Util.isDoorNextToActiveSwitch(level, blockPos, blockState)) {
 			return;
 		}
 
-		if (Util.processDoor(null, level, doorPos, level.getBlockState(doorPos), true)) {
-			openedDoorPosBySwitchPos.put(blockPos.immutable(), doorPos);
-		}
+		Util.processDoor(null, level, blockPos, blockState, isOpen);
 	}
 
 	public static void onDoorClick(Level level, @Nullable Player player, InteractionHand interactionHand, BlockPos blockPos, BlockHitResult blockHitResult) {
