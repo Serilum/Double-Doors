@@ -16,6 +16,8 @@ public class ConfigHandler extends DuskConfig {
 	@Entry public static boolean enableFenceGates = false;
 	@Entry public static boolean enableTrapdoors = false;
 	@Entry public static boolean enableRedstoneOpening = true;
+	@Entry public static boolean enableIndirectRedstoneOpening = true;
+	@Entry public static boolean enableVillagerOpening = true;
 	@Entry(registry = "block") public static String doorBlockBlacklist = "";
 	@Entry public static boolean enableModIncompatibilityCheck = true;
 
@@ -36,7 +38,13 @@ public class ConfigHandler extends DuskConfig {
 			"When enabled, the mod works with double trapdoors."
 		));
 		configMetaData.put("enableRedstoneOpening", Arrays.asList(
-			"Whether buttons, levers and pressure plates also open the partner doors of the door they power."
+			"Whether a door powered by redstone also opens its partner doors."
+		));
+		configMetaData.put("enableIndirectRedstoneOpening", Arrays.asList(
+			"Whether redstone other than buttons, levers and pressure plates, such as dust and repeaters, also opens the partner doors. Requires 'enableRedstoneOpening'."
+		));
+		configMetaData.put("enableVillagerOpening", Arrays.asList(
+			"Whether villagers and other mobs that use doors also open the partner doors."
 		));
 		configMetaData.put("doorBlockBlacklist", Arrays.asList(
 			"A comma separated list of block ids the mod ignores, so they keep opening one at a time. Works for doors, trapdoors and fence gates. For example 'create:andesite_door,supplementaries:gold_door'."
